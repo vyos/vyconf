@@ -437,10 +437,13 @@ let session_changed w s =
         [Config_diff.Empty_comparison] not possible for empty path
      *)
     let c = get_proposed_config w s in
-    let diff = (DT.diff_tree[@alert "-exn"]) [] w.running_config c in
+    let diff, raw_comment_changeset =
+        (DT.diff_tree_data[@alert "-exn"]) ~diff_comments:true [] w.running_config c
+    in
     let add_tree = CT.get_subtree diff ["add"] in
     let del_tree = CT.get_subtree diff ["del"] in
-    (del_tree <> CT.default) || (add_tree <> CT.default)
+    (del_tree <> CT.default) || (add_tree <> CT.default) ||
+    not (Vyos1x.Util.is_empty raw_comment_changeset)
 
 let load w s file cached =
     (* alert exn Internal.read_internal:
