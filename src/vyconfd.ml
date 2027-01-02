@@ -50,7 +50,11 @@ let usage = "Usage: " ^ Sys.argv.(0) ^ " [options]"
 
 let response_tmpl = {status=Success; output=None; error=None; warning=None}
 
-let find_session token = Hashtbl.find sessions token
+(* Failure is turned into an error reply by handle_connection *)
+let find_session token =
+    match Hashtbl.find_opt sessions token with
+    | Some s -> s
+    | None -> failwith "Session not found"
 
 let find_session_by_pid pid =
     let exception E of string in
@@ -103,7 +107,7 @@ let enter_conf_mode req token =
         response_tmpl 
     in
     let lock = !conf_mode_lock in
-    let session = Hashtbl.find sessions token in
+    let session = find_session token in
     match lock with
     | Some pid ->
         if req.override_exclusive then aux token session
@@ -117,7 +121,7 @@ let enter_conf_mode req token =
 
 let exit_conf_mode _world token =
     let open Session in
-    let session = Hashtbl.find sessions token in
+    let session = find_session token in
     let session = {session with
         changeset = [];
         modified = false}

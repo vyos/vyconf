@@ -92,7 +92,6 @@ let exists client path =
     let%lwt resp = do_request client req in
     match resp.status with
     | Success -> Lwt.return (Ok "")
-    | Fail -> Lwt.return (Error "")
     | _ -> Error (Option.value resp.error ~default:"") |> Lwt.return
 
 let get_value client path =
